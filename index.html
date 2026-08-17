@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เค้ามีอะไรจะบอกเธอ... 🐻🧈💖</title>
+    <!-- ฟอนต์ Mali และ Canvas Confetti -->
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Mali', cursive, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px 15px;
+            background: linear-gradient(135deg, #fff3b0 0%, #ffe8d6 50%, #ffcbf2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 22px;
+            border-radius: 32px;
+            box-shadow: 0 15px 35px rgba(255, 183, 3, 0.25), 0 0 0 8px rgba(255, 255, 255, 0.6);
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 3px dashed #ffb703;
+        }
+
+        @keyframes bounceIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .floating-bear {
+            font-size: 55px;
+            display: inline-block;
+            animation: bearWiggle 1.5s infinite ease-in-out;
+            filter: drop-shadow(0 5px 8px rgba(255, 183, 3, 0.4));
+        }
+
+        @keyframes bearWiggle {
+            0%, 100% { transform: rotate(-5deg) scale(1); }
+            50% { transform: rotate(5deg) scale(1.1); }
+        }
+
+        .memory-box {
+            background: #fffdf0;
+            border: 2px solid #ffe169;
+            padding: 18px 15px;
+            border-radius: 22px;
+            text-align: left;
+            margin: 20px 0;
+            color: #5d4037;
+            font-size: 14.5px;
+            line-height: 1.8;
+            box-shadow: inset 0 2px 6px rgba(255, 225, 105, 0.3);
+            position: relative;
+        }
+
+        .highlight-date {
+            color: #d97706;
+            font-weight: 700;
+            background: #fef3c7;
+            padding: 2px 8px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-bottom: 2px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #ffb703 0%, #fb8500 100%);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #d97706, 0 10px 20px rgba(251, 133, 0, 0.35);
+            transition: all 0.15s ease;
+            font-weight: 700;
+            width: 100%;
+        }
+
+        .btn-primary:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #d97706, 0 5px 10px rgba(251, 133, 0, 0.3);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255, 243, 176, 0.5);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 30px;
+            width: 88%;
+            max-width: 340px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(251, 133, 0, 0.25);
+            animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 3px solid #ffe169;
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.6); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-card h2 {
+            color: #fb8500;
+            margin: 10px 0 5px 0;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 25px;
+            position: relative;
+            min-height: 50px;
+        }
+
+        .btn-choice {
+            padding: 10px 20px;
+            font-size: 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.15s;
+        }
+
+        #yesBtn {
+            background: linear-gradient(180deg, #ffb703 0%, #fb8500 100%);
+            color: white;
+            box-shadow: 0 4px 0 #d97706, 0 6px 12px rgba(251, 133, 0, 0.3);
+        }
+
+        #yesBtn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #d97706;
+        }
+
+        #noBtn {
+            background-color: #e9ecef;
+            color: #6c757d;
+            box-shadow: 0 4px 0 #adb5bd;
+            position: absolute;
+        }
+
+        /* เอฟเฟกต์ฉลองตกลงแบบเว่อร์วัง */
+        .glow-effect {
+            animation: rainbowGlow 2s infinite alternate;
+        }
+
+        @keyframes rainbowGlow {
+            0% { box-shadow: 0 0 20px #ffb703, 0 0 40px #ff4d6d; }
+            100% { box-shadow: 0 0 40px #ff4d6d, 0 0 60px #ffb703; }
+        }
+
+        .party-bear {
+            font-size: 65px;
+            animation: partyDance 0.5s infinite alternate ease-in-out;
+        }
+
+        @keyframes partyDance {
+            0% { transform: translateY(0) rotate(-10deg) scale(1.1); }
+            100% { transform: translateY(-15px) rotate(10deg) scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Container -->
+    <div class="card">
+        <div class="floating-bear">🐻🧈✨</div>
+        
+        <div class="memory-box">
+            📅 <span class="highlight-date">21 พฤษภาคม 2569</span><br>
+            เราเริ่มคุยด้วยกันวันแรก...<br><br>
+            🏖️ <span class="highlight-date">31 พฤษภาคม 2569</span><br>
+            อ้วนไปเกาะล้าน แต่งตัวน่าร้ากมาก 💖<br><br>
+            🔗 <span class="highlight-date">6 มิถุนายน 2569</span><br>
+            เค้าขอเทอเป็นคนคุย แบบใช้ลิงค์ส่งไป...<br><br>
+            ✨ จนถึงวันนี้ <span class="highlight-date">วันจันทร์ที่ 17 สิงหาคม 2569</span><br>
+            เค้าอยากจะบอกว่า...
+        </div>
+
+        <button class="btn-primary" onclick="openStep2()">อ่านต่อ... 💖</button>
+    </div>
+
+    <!-- Modal Step 2 -->
+    <div class="modal-overlay" id="modalStep2">
+        <div class="modal-card">
+            <div class="floating-bear">🐻💌</div>
+            <h2>เค้ามีอะไรจะบอก...</h2>
+            <p style="color: #777; font-size: 14px; margin-top: 5px;">น้องหมีเนยบอกให้ตั้งใจฟังนะ! 🥺</p>
+            <button class="btn-primary" style="margin-top: 15px;" onclick="openStep3()">ฟังหน่อยซิ 🥺</button>
+        </div>
+    </div>
+
+    <!-- Modal Step 3 -->
+    <div class="modal-overlay" id="modalStep3">
+        <div class="modal-card" id="finalCard">
+            <div class="floating-bear" id="dialogEmoji">🐻💖</div>
+            <h2 id="dialogTitle">เป็นแฟนกับเค้าไหม?</h2>
+            <p style="color: #666; font-size: 15px; line-height: 1.6; margin-top: 5px;" id="dialogDesc">
+                เค้ารักเทอมากกก 👩‍❤️‍👨<br>
+                ให้เค้าได้ดูแลเทอนะครับ 💕
+            </p>
+            
+            <div class="btn-container">
+                <button class="btn-choice" id="yesBtn" onclick="acceptLove()">เป็นค่ะ / ตกลงนะ 🥰</button>
+                <button class="btn-choice" id="noBtn" onmouseenter="handleNoAction()" onclick="handleNoAction()">ไม่เป็น 😜</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openStep2() {
+            document.getElementById('modalStep2').style.display = 'flex';
+        }
+
+        function openStep3() {
+            document.getElementById('modalStep2').style.display = 'none';
+            document.getElementById('modalStep3').style.display = 'flex';
+            resetDialog();
+        }
+
+        let noCount = 0;
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const dialogEmoji = document.getElementById('dialogEmoji');
+        const dialogTitle = document.getElementById('dialogTitle');
+        const dialogDesc = document.getElementById('dialogDesc');
+
+        const stages = [
+            { emoji: "🐻💖", title: "เป็นแฟนกับเค้าไหม?", desc: "เค้ารักเทอมากกก 👩‍❤️‍👨<br>ให้เค้าได้ดูแลเทอนะครับ 💕", yesText: "เป็นค่ะ / ตกลงนะ 🥰", noText: "ไม่เป็น 😜" },
+            { emoji: "🐻🥺", title: "แน่ใจนะ?", desc: "น้องหมีเนยเสียใจน้า... คิดดูอีกทีหน่อยสิครับ 🥺", yesText: "ยอมเป็นก็ได้ 🥰", noText: "แน่ใจ 😅" },
+            { emoji: "🐻😭", title: "ไม่ใจอ่อนให้บ้างเลยหรอออ?", desc: "เค้าตั้งใจทำเว็บนี้ให้อ้วนมากๆ เลยน้าา 💔", yesText: "ใจอ่อนแล้ว 🥰", noText: "ไม่ 🙈" },
+            { emoji: "🐻💖✨", title: "คิดดูดีๆ อีกทีน้าาา พลีสสส", desc: "โอกาสสุดท้ายแล้วน้า ให้เค้าดูแลอ้วนเถอะนะครับ! 🥺", yesText: "เป็นแฟนกันก็ได้ 🥰", noText: "ยืนยันคำเดิม 😜" }
+        ];
+
+        function handleNoAction() {
+            moveNoButton();
+            noCount = (noCount % 3) + 1;
+            updateDialog(noCount);
+        }
+
+        function updateDialog(stageIdx) {
+            const current = stages[stageIdx];
+            dialogEmoji.innerHTML = current.emoji;
+            dialogTitle.innerHTML = current.title;
+            dialogDesc.innerHTML = current.desc;
+            yesBtn.innerHTML = current.yesText;
+            noBtn.innerHTML = current.noText;
+        }
+
+        function resetDialog() {
+            noCount = 0;
+            updateDialog(0);
+            noBtn.style.position = 'relative';
+            noBtn.style.left = 'auto';
+            noBtn.style.top = 'auto';
+        }
+
+        function moveNoButton() {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 40);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 40);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = `${Math.max(20, x)}px`;
+            noBtn.style.top = `${Math.max(20, y)}px`;
+        }
+
+        // ฟังก์ชันตกลงแบบเว่อร์วังอลังการ
+        function acceptLove() {
+            // 1. ยิงพลุหัวใจแบบกระหน่ำต่อเนื่อง 5 รอบ (2.5 วินาที)
+            let duration = 2.5 * 1000;
+            let end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 12,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ffb703', '#fb8500', '#ff4d6d', '#ff758f', '#ffffff']
+                });
+                confetti({
+                    particleCount: 12,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ffb703', '#fb8500', '#ff4d6d', '#ff758f', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            })();
+
+            // 2. ปรับการ์ดแสดงผลให้ตระการตา
+            const finalCard = document.getElementById('finalCard');
+            finalCard.classList.add('glow-effect');
+            finalCard.innerHTML = `
+                <div class="party-bear">🐻🎉💖✨</div>
+                <h2 style="color: #fb8500; font-size: 28px; margin-top: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    เย้เย้! ตกลงเป็นแฟนกันแล้วน้าาา! 👩‍❤️‍👨
+                </h2>
+                <div style="background: #fffdf0; border: 2px dashed #ffb703; padding: 15px; border-radius: 20px; margin-top: 15px;">
+                    <p style="color: #d97706; font-size: 16px; font-weight: 700; margin: 0 0 8px 0;">
+                        📜 คำสัญญาจากเค้า:
+                    </p>
+                    <p style="color: #555; font-size: 14.5px; line-height: 1.7; margin: 0;">
+                        ขอบคุณที่เข้ามาเป็นความสุขให้เค้านะครับ ❤️<br>
+                        เค้าสัญญาว่าจะรัก จะดูแล และจะทำให้อ้วนมีความสุขในทุกๆ วันเลยครับ! 💖✨
+                    </p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
